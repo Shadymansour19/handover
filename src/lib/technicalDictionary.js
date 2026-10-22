@@ -69,7 +69,7 @@ export const TECHNICAL_TERMS = [
   'rtd', 'rtds', 'plc', 'plcs', 'hvac', 'scada', 'vfd', 'vfds', 'vsd',
   'pid', 'gtg', 'gt', 'ndt', 'nde', 'cmms', 'oem', 'esd', 'bop', 'loto',
   'ppe', 'sop', 'mcc', 'avo', 'rpm', 'kva', 'kw', 'hz', 'hmi', 'emi',
-  'sn', 'jb', 'jbs', 'rio', 'rios', 'ucp', 'ucps', 'psv', 'psvs', 'pcv',
+  'sn', 'jb', 'jbs', 'ler', 'rio', 'rios', 'ucp', 'ucps', 'psv', 'psvs', 'pcv',
   'pcvs', 'pdt', 'pdts', 'pdit', 'pdits', 'ovs', 'bsi', 'gd', 'stg',
   'dcs', 'ats', 'mov', 'movs', 'sov', 'sovs', 'esdv', 'esdvs', 'bdv',
   'bdvs', 'prv', 'prvs', 'lcp', 'lcps', 'rtu', 'rtus', 'modbus',
