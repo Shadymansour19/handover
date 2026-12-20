@@ -78,17 +78,12 @@ export async function renderMainView(container, { session, onSignOut }) {
       <button type="button" class="fab fab--main" id="fab-toggle"
               title="Actions" aria-label="Actions" aria-haspopup="true" aria-expanded="false">${ICONS.dots}</button>
       <div class="fab-actions" id="fab-actions" hidden>
+        <button type="button" class="fab fab--sub fab--view" id="fab-view" title="Switch view" aria-label="Switch view">Maintenance</button>
         <button type="button" class="fab fab--sub" id="fab-export-pdf" title="Export PDF (P)" aria-label="Export PDF">${ICONS.pdf}</button>
         <button type="button" class="fab fab--sub" id="fab-export" title="Export Word (O)" aria-label="Export Word">${ICONS.export}</button>
         <button type="button" class="fab fab--sub" id="fab-filter" title="Filter records (F)" aria-label="Filter records">${ICONS.filter}</button>
         <button type="button" class="fab fab--sub" id="fab-new-record" title="Add record (N)" aria-label="Add record">${ICONS.plus}</button>
       </div>
-    </div>
-    <div class="view-toggle" id="view-toggle" role="tablist">
-      <button type="button" class="view-toggle__button active" data-view="maintenance"
-              role="tab" aria-selected="true">Maintenance</button>
-      <button type="button" class="view-toggle__button" data-view="operation"
-              role="tab" aria-selected="false">Operations</button>
     </div>
     <div id="records-container" class="records-container">
       <p class="loading">Loading…</p>
@@ -138,29 +133,42 @@ export async function renderMainView(container, { session, onSignOut }) {
   // repeatedly opened/closed like a modal), so — same as the row-menu
   // dropdowns' own document-level listener further below — registering one
   // document click listener per toggle here doesn't leak.
-  function setupToggle(trigger, dropdown) {
+    function setupToggle(trigger, dropdown, { animated = false } = {}) {
+    let closeTimer = null
+
+    function setOpen(open) {
+      clearTimeout(closeTimer)
+      if (open) {
+        dropdown.classList.remove('is-closing')
+        dropdown.hidden = false
+      } else if (animated && !dropdown.hidden) {
+        dropdown.classList.add('is-closing')
+        closeTimer = setTimeout(() => {
+          dropdown.hidden = true
+          dropdown.classList.remove('is-closing')
+        }, 250)
+      } else {
+        dropdown.hidden = true
+      }
+      trigger.setAttribute('aria-expanded', String(open))
+    }
+
     trigger.addEventListener('click', (event) => {
       event.stopPropagation()
-      const willOpen = dropdown.hidden
-      dropdown.hidden = !willOpen
-      trigger.setAttribute('aria-expanded', String(willOpen))
+      setOpen(dropdown.hidden || dropdown.classList.contains('is-closing'))
     })
     dropdown.addEventListener('click', (event) => {
-      if (event.target.closest('button')) {
-        dropdown.hidden = true
-        trigger.setAttribute('aria-expanded', 'false')
-      }
+      if (event.target.closest('button')) setOpen(false)
     })
     document.addEventListener('click', (event) => {
       if (!dropdown.hidden && !dropdown.contains(event.target) && event.target !== trigger) {
-        dropdown.hidden = true
-        trigger.setAttribute('aria-expanded', 'false')
+        setOpen(false)
       }
     })
   }
 
   setupToggle(container.querySelector('#user-menu-trigger'), container.querySelector('#user-menu-dropdown'))
-  setupToggle(container.querySelector('#fab-toggle'), container.querySelector('#fab-actions'))
+  setupToggle(container.querySelector('#fab-toggle'), container.querySelector('#fab-actions'), { animated: true })
 
   // Restores the date range/search/"show deleted"/view from the last time
   // this browser touched the filter (lib/filterPersistence.js, SPEC.md
@@ -198,12 +206,12 @@ export async function renderMainView(container, { session, onSignOut }) {
     })
   }
 
+  const VIEW_LABELS = { maintenance: 'Maintenance', operation: 'Operations' }
+  const viewButton = container.querySelector('#fab-view')
+
   function syncViewToggleButtons() {
-    container.querySelectorAll('.view-toggle__button').forEach((b) => {
-      const active = b.dataset.view === currentView
-      b.classList.toggle('active', active)
-      b.setAttribute('aria-selected', String(active))
-    })
+    viewButton.textContent = VIEW_LABELS[currentView]
+    viewButton.setAttribute('aria-label', `${VIEW_LABELS[currentView]} view. Switch view`)
   }
 
   // The toggle's markup above always renders with "Maintenance" marked
@@ -211,14 +219,11 @@ export async function renderMainView(container, { session, onSignOut }) {
   // different view, before the first reload() ever paints anything.
   syncViewToggleButtons()
 
-  container.querySelectorAll('.view-toggle__button').forEach((button) => {
-    button.addEventListener('click', () => {
-      if (button.dataset.view === currentView) return
-      currentView = button.dataset.view
-      syncViewToggleButtons()
-      persistCurrentFilter()
-      renderRecordsContainer()
-    })
+  viewButton.addEventListener('click', () => {
+    currentView = currentView === 'maintenance' ? 'operation' : 'maintenance'
+    syncViewToggleButtons()
+    persistCurrentFilter()
+    renderRecordsContainer()
   })
 
   container.querySelector('#fab-new-record').addEventListener('click', () => {
