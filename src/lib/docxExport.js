@@ -29,7 +29,7 @@ const TABLE_HEADER_FILL = 'E2E8F0'
 // Date | Scope | Status, percent — scope carries work_scope/detailed_steps/
 // comment (or the action + comment for an operation event) all bulleted
 // together, so it needs most of the row; Date and Status are short values.
-const COLUMN_WIDTHS = [15, 70, 15]
+const COLUMN_WIDTHS = [15, 65, 20]
 
 // In Word's fixed-layout mode (needed so widths aren't auto-fit to content
 // — see the Table() call below), the per-cell percentage widths turned out
