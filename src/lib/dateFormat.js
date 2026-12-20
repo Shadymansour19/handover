@@ -19,7 +19,6 @@ export function formatDateTimeDMY(value) {
   if (!value) return ''
   const date = value instanceof Date ? value : new Date(value)
   return (
-    `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()} ` +
-    `${pad(date.getHours())}:${pad(date.getMinutes())}`
+    `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()} `
   )
 }
