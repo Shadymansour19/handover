@@ -13,6 +13,7 @@ import { escapeHTML } from '../lib/html.js'
 import { ICONS } from '../lib/icons.js'
 import { formatDateDMY } from '../lib/dateFormat.js'
 import { staleDays } from '../lib/staleness.js'
+import { renderBulletList } from '../lib/bullets.js'
 
 export function renderSystemsHTML(systems, records, permissions, equipmentStatuses, hasSearch = false) {
   const sections = systems
@@ -163,21 +164,16 @@ function renderRecordRow(record, permissions) {
     .join('')
 
   const detailItems = []
-  if (record.detailed_steps) {
-    detailItems.push(
-      `<div class="record-detail__item"><strong>Work done:</strong> ${escapeHTML(record.detailed_steps)}</div>`
-    )
+  const addDetail = (label, value) => {
+    const list = renderBulletList(value)
+    if (list && list.trim()) {
+      detailItems.push(`<div class="record-detail__item"><strong>${label}:</strong>${list}</div>`)
+    }
   }
-  if (record.comment) {
-    detailItems.push(
-      `<div class="record-detail__item"><strong>Comment:</strong> ${escapeHTML(record.comment)}</div>`
-    )
-  }
-  if (record.pending) {
-    detailItems.push(
-      `<div class="record-detail__item"><strong>Pending:</strong> ${escapeHTML(record.pending)}</div>`
-    )
-  }
+  addDetail('Work done', record.detailed_steps)
+  addDetail('Pending', record.pending)
+  addDetail('Comment', record.comment)
+
   const detailRow = detailItems.length
     ? `<tr class="record-detail-row ${isDeleted ? 'row-deleted' : ''}"><td colspan="4">${detailItems.join('')}</td></tr>`
     : ''
