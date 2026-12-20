@@ -74,11 +74,11 @@ function renderEquipmentSection(equipment, operationEvents, permissions, equipme
           <col class="col-history-timestamp" />
           <col class="col-history-action" />
           <col class="col-history-by" />
-          <col class="col-history-comment" />
+          <col class="col-history-comment op-detail-col" />
           <col class="col-history-actions" />
         </colgroup>
         <thead>
-          <tr><th>Timestamp</th><th>Action</th><th>By</th><th>Comment</th><th></th></tr>
+          <tr><th>Timestamp</th><th>Action</th><th>By</th><th class="op-detail-col">Comment</th><th></th></tr>
         </thead>
         <tbody>${rows}</tbody>
       </table>
@@ -140,7 +140,7 @@ function renderEventRow(event, equipmentId, permissions, nameOf, profileNames) {
       <td>${escapeHTML(formatDateTimeDMY(event.event_timestamp))}</td>
       <td>${actionLabel}${isDeleted ? ' <span class="deleted-tag">(Deleted)</span>' : ''}</td>
       <td>${escapeHTML(createdByName)}</td>
-      <td>${escapeHTML(event.comment ?? '')}</td>
+      <td class="op-detail-col">${escapeHTML(event.comment ?? '')}</td>
       <td class="actions">
         <div class="row-menu">
           <button type="button" class="row-menu__trigger" data-action="toggle-menu"

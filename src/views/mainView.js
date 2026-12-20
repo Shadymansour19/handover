@@ -78,7 +78,8 @@ export async function renderMainView(container, { session, onSignOut }) {
       <button type="button" class="fab fab--main" id="fab-toggle"
               title="Actions" aria-label="Actions" aria-haspopup="true" aria-expanded="false">${ICONS.dots}</button>
       <div class="fab-actions" id="fab-actions" hidden>
-        <button type="button" class="fab fab--sub fab--view" id="fab-view" title="Switch view" aria-label="Switch view">Maintenance</button>
+        <button type="button" class="fab fab--sub" id="fab-view" title="Switch view" aria-label="Switch view"></button>
+        <button type="button" class="fab fab--sub" id="fab-detail" title="Toggle details" aria-label="Toggle details"></button>
         <button type="button" class="fab fab--sub" id="fab-export-pdf" title="Export PDF (P)" aria-label="Export PDF">${ICONS.pdf}</button>
         <button type="button" class="fab fab--sub" id="fab-export" title="Export Word (O)" aria-label="Export Word">${ICONS.export}</button>
         <button type="button" class="fab fab--sub" id="fab-filter" title="Filter records (F)" aria-label="Filter records">${ICONS.filter}</button>
@@ -206,11 +207,20 @@ export async function renderMainView(container, { session, onSignOut }) {
     })
   }
 
+  const svg = (inner) =>
+    `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`
+  const VIEW_ICONS = {
+    // wrench
+    maintenance: svg('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
+    // activity pulse
+    operation: svg('<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>'),
+  }
   const VIEW_LABELS = { maintenance: 'Maintenance', operation: 'Operations' }
   const viewButton = container.querySelector('#fab-view')
 
   function syncViewToggleButtons() {
-    viewButton.textContent = VIEW_LABELS[currentView]
+    viewButton.innerHTML = VIEW_ICONS[currentView]
+    viewButton.title = `${VIEW_LABELS[currentView]} view (click to switch)`
     viewButton.setAttribute('aria-label', `${VIEW_LABELS[currentView]} view. Switch view`)
   }
 
@@ -224,6 +234,34 @@ export async function renderMainView(container, { session, onSignOut }) {
     syncViewToggleButtons()
     persistCurrentFilter()
     renderRecordsContainer()
+  })
+
+  // Full = detail row under each record; Headline = main row only.
+  // Class on #records-container, so it survives every reload() re-render.
+  const DETAIL_ICONS = {
+    full: svg('<line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/>'),
+    headline: svg('<line x1="21" y1="12" x2="3" y2="12"/>'),
+  }
+  let showDetails = true
+  try {
+    showDetails = localStorage.getItem('handover.showDetails') !== '0'
+  } catch {}
+
+  const detailButton = container.querySelector('#fab-detail')
+
+  function syncDetailButton() {
+    detailButton.innerHTML = showDetails ? DETAIL_ICONS.full : DETAIL_ICONS.headline
+    detailButton.title = showDetails ? 'Full view (click for headlines only)' : 'Headlines only (click for full view)'
+    detailButton.setAttribute('aria-label', showDetails ? 'Full view. Show headlines only' : 'Headlines only. Show full view')
+    recordsContainer.classList.toggle('records-container--headline', !showDetails)
+  }
+
+  detailButton.addEventListener('click', () => {
+    showDetails = !showDetails
+    try {
+      localStorage.setItem('handover.showDetails', showDetails ? '1' : '0')
+    } catch {}
+    syncDetailButton()
   })
 
   container.querySelector('#fab-new-record').addEventListener('click', () => {
@@ -384,6 +422,7 @@ export async function renderMainView(container, { session, onSignOut }) {
   // Event delegation: rows are re-rendered wholesale on every reload, so one
   // listener on the container outlives any individual row's buttons.
   const recordsContainer = container.querySelector('#records-container')
+  syncDetailButton()
 
   function closeAllMenus() {
     recordsContainer.querySelectorAll('.row-menu__dropdown').forEach((el) => {

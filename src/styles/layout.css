@@ -224,25 +224,6 @@
   }
 }
 
-/* View switch (Maintenance/Operations) inside the FAB cluster. */
-.fab--view {
-  width: auto;
-  min-width: 46px;
-  padding: 0 16px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--text);
-}
-
-@media (min-width: 601px) {
-  .fab--view {
-    border-radius: 4px;
-    font-size: 0.9rem;
-  }
-}
-
 /* Mobile only: sub-buttons pop in one by one, bottom to top. */
 @media (max-width: 600px) {
   .fab-actions:not([hidden]) .fab--sub {
@@ -257,6 +238,7 @@
   .fab-actions .fab--sub:nth-last-child(3) { animation-delay: 0.1s; }
   .fab-actions .fab--sub:nth-last-child(4) { animation-delay: 0.15s; }
   .fab-actions .fab--sub:nth-last-child(5) { animation-delay: 0.2s; }
+  .fab-actions .fab--sub:nth-last-child(6) { animation-delay: 0.25s; }
 }
 
 @keyframes fab-in {
@@ -266,4 +248,26 @@
 @keyframes fab-out {
   from { opacity: 1; transform: translateY(0) scale(1); }
   to   { opacity: 0; transform: translateY(24px) scale(0.8); }
+}
+
+/* Detail row under each maintenance record (recordsTable.js). */
+.record-detail-row td {
+  padding-top: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+
+.record-detail__item + .record-detail__item {
+  margin-top: 0.25rem;
+}
+
+/* Headline-only mode (mainView.js #fab-detail). */
+.records-container--headline .record-detail-row {
+  display: none;
+}
+
+/* Headline-only mode, Operations view: hide the Comment column. */
+.records-container--headline .op-detail-col {
+  display: none;
 }

@@ -162,6 +162,26 @@ function renderRecordRow(record, permissions) {
     })
     .join('')
 
+  const detailItems = []
+  if (record.detailed_steps) {
+    detailItems.push(
+      `<div class="record-detail__item"><strong>Work done:</strong> ${escapeHTML(record.detailed_steps)}</div>`
+    )
+  }
+  if (record.comment) {
+    detailItems.push(
+      `<div class="record-detail__item"><strong>Comment:</strong> ${escapeHTML(record.comment)}</div>`
+    )
+  }
+  if (record.pending) {
+    detailItems.push(
+      `<div class="record-detail__item"><strong>Pending:</strong> ${escapeHTML(record.pending)}</div>`
+    )
+  }
+  const detailRow = detailItems.length
+    ? `<tr class="record-detail-row ${isDeleted ? 'row-deleted' : ''}"><td colspan="4">${detailItems.join('')}</td></tr>`
+    : ''
+
   return `
     <tr class="${isDeleted ? 'row-deleted' : ''}">
       <td>${escapeHTML(formatDateDMY(record.start_date))}</td>
@@ -179,5 +199,6 @@ function renderRecordRow(record, permissions) {
         </div>
       </td>
     </tr>
+    ${detailRow}
   `
 }
