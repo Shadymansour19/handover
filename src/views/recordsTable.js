@@ -181,7 +181,7 @@ function renderRecordRow(record, permissions) {
   }
 
   const detailRow = detailItems.length
-    ? `<tr class="record-detail-row ${isDeleted ? 'row-deleted' : ''}"><td colspan="4">${detailItems.join('')}</td></tr>`
+    ? `<tr class="record-detail-row ${isDeleted ? 'row-deleted' : ''}"><td colspan="4" class="record-detail-cell">${detailItems.join('')}</td></tr>`
     : ''
 
   return `

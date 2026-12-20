@@ -91,7 +91,7 @@
      that row's first-and-only child — without this exclusion, hiding
      "the first cell of every row" hid the entire placeholder message on
      mobile instead of just the Start date cell of a real data row. */
-  .equipment-records-table td:nth-child(1):not(.no-records) {
+  .equipment-records-table td:nth-child(1):not(.no-records):not(.record-detail-cell) {
     display: none;
   }
 
