@@ -371,11 +371,21 @@
   line-height: 1;
 }
 
-.collapse-toggle[aria-expanded="false"] {
+.collapse-toggle svg {
+  transition: transform 0.2s ease;
+}
+
+.collapse-toggle[aria-expanded="false"] svg {
   transform: rotate(-90deg);
 }
 
 .system-section.is-collapsed > .equipment-block,
 .equipment-block.is-collapsed > .records-table {
   display: none;
+}
+
+.system-banner,
+.equipment-header {
+  cursor: pointer;
+  user-select: none;
 }

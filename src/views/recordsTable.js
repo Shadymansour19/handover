@@ -59,7 +59,7 @@ function renderSystemSection(system, records, permissions, equipmentStatuses) {
   return `
     <section class="system-section" data-collapse-id="${system.id}">
       <h2 class="system-banner">
-        <button type="button" class="collapse-toggle" data-action="toggle-collapse" aria-label="Expand/collapse" aria-expanded="true">▾</button>
+        <button type="button" class="collapse-toggle" aria-label="Expand/collapse" aria-expanded="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
         ${escapeHTML(system.name)}
       </h2>
       ${equipmentSections}
@@ -87,7 +87,7 @@ function renderEquipmentSection(equipment, systemRecords, permissions, isTracked
     <div class="equipment-block">
     <div class="equipment-block" data-collapse-id="${equipment.id}">
       <h3 class="equipment-header">
-        <button type="button" class="collapse-toggle" data-action="toggle-collapse" aria-label="Expand/collapse" aria-expanded="true">▾</button>
+        <button type="button" class="collapse-toggle" aria-label="Expand/collapse" aria-expanded="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
         ${escapeHTML(equipment.name)}
         ${trackingHTML}
       </h3>

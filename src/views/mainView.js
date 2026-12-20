@@ -460,9 +460,10 @@ export async function renderMainView(container, { session, onSignOut }) {
   })
 
   recordsContainer.addEventListener('click', (event) => {
-    const collapseButton = event.target.closest('button[data-action="toggle-collapse"]')
-    if (collapseButton) {
-      toggleCollapse(collapseButton.closest('[data-collapse-id]').dataset.collapseId)
+    // Clicking anywhere on a system banner / equipment header toggles it.
+    const collapseHeader = event.target.closest('.system-banner, .equipment-header')
+    if (collapseHeader) {
+      toggleCollapse(collapseHeader.closest('[data-collapse-id]').dataset.collapseId)
       return
     }
     const trigger = event.target.closest('button[data-action="toggle-menu"]')
