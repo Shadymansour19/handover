@@ -57,8 +57,11 @@ function renderSystemSection(system, records, permissions, equipmentStatuses) {
     .join('\n')
 
   return `
-    <section class="system-section">
-      <h2 class="system-banner">${escapeHTML(system.name)}</h2>
+    <section class="system-section" data-collapse-id="${system.id}">
+      <h2 class="system-banner">
+        <button type="button" class="collapse-toggle" data-action="toggle-collapse" aria-label="Expand/collapse" aria-expanded="true">▾</button>
+        ${escapeHTML(system.name)}
+      </h2>
       ${equipmentSections}
     </section>
   `
@@ -82,7 +85,9 @@ function renderEquipmentSection(equipment, systemRecords, permissions, isTracked
 
   return `
     <div class="equipment-block">
+    <div class="equipment-block" data-collapse-id="${equipment.id}">
       <h3 class="equipment-header">
+        <button type="button" class="collapse-toggle" data-action="toggle-collapse" aria-label="Expand/collapse" aria-expanded="true">▾</button>
         ${escapeHTML(equipment.name)}
         ${trackingHTML}
       </h3>

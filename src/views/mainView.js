@@ -429,6 +429,28 @@ export async function renderMainView(container, { session, onSignOut }) {
       el.hidden = true
     })
   }
+  
+  // Collapsed systems/equipment (ids), persisted across refreshes.
+  let collapsed = new Set()
+  try {
+    collapsed = new Set(JSON.parse(localStorage.getItem('handover.collapsed') || '[]'))
+  } catch {}
+
+  function applyCollapsed() {
+    recordsContainer.querySelectorAll('[data-collapse-id]').forEach((el) => {
+      const isCollapsed = collapsed.has(el.dataset.collapseId)
+      el.classList.toggle('is-collapsed', isCollapsed)
+      el.querySelector('.collapse-toggle')?.setAttribute('aria-expanded', String(!isCollapsed))
+    })
+  }
+
+  function toggleCollapse(id) {
+    if (!collapsed.delete(id)) collapsed.add(id)
+    try {
+      localStorage.setItem('handover.collapsed', JSON.stringify([...collapsed]))
+    } catch {}
+    applyCollapsed()
+  }
 
   // Click anywhere outside an open menu closes it. Fires after the
   // container's own listener below (event bubbles up), so a click that
@@ -438,6 +460,11 @@ export async function renderMainView(container, { session, onSignOut }) {
   })
 
   recordsContainer.addEventListener('click', (event) => {
+    const collapseButton = event.target.closest('button[data-action="toggle-collapse"]')
+    if (collapseButton) {
+      toggleCollapse(collapseButton.closest('[data-collapse-id]').dataset.collapseId)
+      return
+    }
     const trigger = event.target.closest('button[data-action="toggle-menu"]')
     if (trigger) {
       const dropdown = trigger.nextElementSibling
@@ -743,6 +770,7 @@ export async function renderMainView(container, { session, onSignOut }) {
         Boolean(currentSearch.trim())
       )
     }
+    applyCollapsed()
   }
 
   async function reload() {

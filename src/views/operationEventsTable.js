@@ -41,8 +41,11 @@ function renderSystemSection(system, operationEvents, permissions, equipmentStat
     .join('\n')
 
   return `
-    <section class="system-section">
-      <h2 class="system-banner">${escapeHTML(system.name)}</h2>
+    <section class="system-section" data-collapse-id="${system.id}">
+      <h2 class="system-banner">
+        <button type="button" class="collapse-toggle" data-action="toggle-collapse" aria-label="Expand/collapse" aria-expanded="true">▾</button>
+        ${escapeHTML(system.name)}
+      </h2>
       ${equipmentSections}
     </section>
   `
@@ -64,8 +67,9 @@ function renderEquipmentSection(equipment, operationEvents, permissions, equipme
   // row layout" — kept even after that modal's removal, since this is now
   // the only place these are shown.
   return `
-    <div class="equipment-block">
+    <div class="equipment-block" data-collapse-id="${equipment.id}">
       <h3 class="equipment-header">
+        <button type="button" class="collapse-toggle" data-action="toggle-collapse" aria-label="Expand/collapse" aria-expanded="true">▾</button>
         ${escapeHTML(equipment.name)}
         ${runningTag}
       </h3>

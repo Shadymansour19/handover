@@ -348,3 +348,34 @@
 .row-menu__dropdown button:hover:not(:disabled) {
   background: var(--surface);
 }
+
+
+.system-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.collapse-toggle {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.collapse-toggle[aria-expanded="false"] {
+  transform: rotate(-90deg);
+}
+
+.system-section.is-collapsed > .equipment-block,
+.equipment-block.is-collapsed > .records-table {
+  display: none;
+}
