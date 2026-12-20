@@ -170,9 +170,15 @@ function renderRecordRow(record, permissions) {
       detailItems.push(`<div class="record-detail__item"><strong>${label}:</strong>${list}</div>`)
     }
   }
-  addDetail('Work done', record.detailed_steps)
-  addDetail('Pending', record.pending)
-  addDetail('Comment', record.comment)
+  if (record.detailed_steps) {
+    addDetail('Work done', record.detailed_steps)
+  }
+  if (record.comment) {
+    addDetail('Comment', record.comment)
+  }
+  if (record.pending) {
+    addDetail('Pending', record.pending)
+  }
 
   const detailRow = detailItems.length
     ? `<tr class="record-detail-row ${isDeleted ? 'row-deleted' : ''}"><td colspan="4">${detailItems.join('')}</td></tr>`
