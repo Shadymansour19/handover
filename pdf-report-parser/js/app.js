@@ -4,8 +4,10 @@ const TARGETS=Object.entries(SYSTEMS).flatMap(([s,l])=>[...l,'General'].map(e=>s
 const load=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let data=null, shown=[], moves={};
+let noRemarks=new Set();
+try{noRemarks=new Set(JSON.parse(load('reportToWord.noRemarks','[]')))}catch{}
 try{moves=JSON.parse(load('reportToWord.moves','{}'))}catch{}
-$('ex').value=load('reportToWord.exclude','Turbines Operation Status for Booster Compressors (PHV)(Phase 5)');
+$('exclude-textarea').value=load('reportToWord.exclude','Turbines Operation Status for Booster Compressors (PHV)(Phase 5)');
 const norm=s=>s.toLowerCase().replace(/\s+/g,'');
 
 function units(t){
@@ -44,9 +46,9 @@ function blocks(job){
   return out.length?out:[{title:'',details:[],status:''}];
 }
 function build(){
-  const ex=$('ex').value.split('\n').map(norm).filter(Boolean), map=new Map();
+  const ex=$('exclude-textarea').value.split('\n').map(norm).filter(Boolean), map=new Map();
   for(const j of data.jobs){
-    if(ex.some(e=>norm(j.name).includes(e)) || !($('cm').checked||j.type) || !($('empty').checked||j.lines.length)) continue;
+    if(ex.some(e=>norm(j.name).includes(e)) || !($('empty').checked||j.lines.length)) continue;
     const auto=route(j.name,j.lines.join(' '));
     for(const b of blocks(j)){
       const title=b.title||j.name;
@@ -60,7 +62,14 @@ function build(){
       if(b.status) it.status=b.status;
     }
   }
-  return [...map.values()].sort((a,b)=>TARGETS.indexOf(a.where)-TARGETS.indexOf(b.where));
+  const exPm=$('ex-pm').checked;
+  return [...map.values()]
+    .map(it=>{
+      const isPm=/\bpm\b|preventive/i.test(it.type);
+      const hideRemarks=(exPm && isPm) || noRemarks.has(it.id);
+      return hideRemarks ? {...it, details:[]} : it;
+    })
+    .sort((a,b)=>TARGETS.indexOf(a.where)-TARGETS.indexOf(b.where));
 }
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const label=w=>w.split('|').filter(Boolean).join(' / ');
@@ -74,7 +83,7 @@ function walk(onSystem,onUnit,onItem){
   }
 }
 function render(){
-  store('reportToWord.exclude',$('ex').value);
+  store('reportToWord.exclude',$('exclude-textarea').value);
   if(!data) return;
   shown=build();
   $('msg').textContent=`${shown.length} entries from ${data.jobs.length} jobs. Work orders found: ${data.wos}.`;
@@ -82,14 +91,42 @@ function render(){
   const view=$('view'); view.replaceChildren();
   walk(s=>view.append(el('h2',s)), u=>view.append(el('h4',u)), it=>{
     const card=el('div'), h=el('h3'), b=el('button','Exclude'), sel=el('select');
-    b.onclick=()=>{$('ex').value=($('ex').value.trim()+'\n'+it.name).trim();render()};
-    h.append(b,el('b',it.status),el('span',it.title)); card.append(h);
+    b.onclick=()=>{$('exclude-textarea').value=($('exclude-textarea').value.trim()+'\n'+it.name).trim();render()};
+
+    const tog=el('button','','toggle-btn');
+    tog.type='button';
+    tog.setAttribute('aria-expanded','true');
+    tog.title='Toggle details';
+    tog.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+    tog.onclick=()=>{
+      const isCollapsed=card.classList.toggle('collapsed');
+      tog.setAttribute('aria-expanded',String(!isCollapsed));
+    };
+
+    h.append(b,el('b',it.status),el('span',it.title),tog);
+    card.append(h);
     if(it.type) card.append(el('p',it.type,'sub'));
     if(it.details.length){const ul=el('ul');ul.append(...it.details.map(d=>el('li',d)));card.append(ul)}
+
+    const actions=el('div','','card-actions');
     sel.setAttribute('aria-label','Move to equipment');
     sel.append(...TARGETS.map(t=>new Option('Move to: '+label(t),t,false,t===it.where)));
     sel.onchange=()=>{moves[it.id]=sel.value;store('reportToWord.moves',JSON.stringify(moves));render()};
-    card.append(sel); view.append(card);
+
+    const remLabel=el('label','','check card-check');
+    const remCb=el('input'); remCb.type='checkbox';
+    remCb.checked=noRemarks.has(it.id);
+    remCb.onchange=()=>{
+      if(remCb.checked) noRemarks.add(it.id);
+      else noRemarks.delete(it.id);
+      store('reportToWord.noRemarks',JSON.stringify([...noRemarks]));
+      render();
+    };
+    remLabel.append(remCb,' Exclude remarks');
+
+    actions.append(sel,remLabel);
+    card.append(actions);
+    view.append(card);
   });
 }
 $('file').onchange=async e=>{
@@ -101,7 +138,7 @@ $('file').onchange=async e=>{
     render();
   }catch(err){$('msg').textContent='Could not read this PDF: '+err.message}
 };
-for(const id of ['ex','cm','empty']) $(id).oninput=render;
+for(const id of ['exclude-textarea','ex-pm','empty']) $(id).oninput=render;
 $('save').onclick=async()=>{
   const {Document,Packer,Paragraph,TextRun,Tab}=docx;
   const P=(text,run={},o={})=>new Paragraph({children:[new TextRun({text,...run})],...o});

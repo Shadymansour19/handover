@@ -6,15 +6,16 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Segoe UI",Cali
 header{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:12px 24px;background:#1e293b;color:#fff}
 h1{margin:0;font-size:19px}
 button{font:inherit;cursor:pointer;border-radius:4px}
-#save{background:#2563eb;color:#fff;border:0;padding:8px 18px;font-weight:600}
-#save:disabled{opacity:.45;cursor:default}
+#save { display: inline-flex; align-items: center; gap: 8px; background: #2563eb; color: #fff; border: 0; padding: 8px 18px; font-weight: 600; transition: background-color .15s ease; }
+#save:not(:disabled):hover {background: #1d4ed8;}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .layout{display:grid;grid-template-columns:390px minmax(0,1fr);gap:20px;padding:20px;align-items:start}
 aside,#view>div{background:var(--panel);border:1px solid var(--line);border-radius:6px}
 aside{position:sticky;top:80px;max-height:calc(100vh - 100px);overflow:auto;padding:16px}
 label{display:block;margin-bottom:16px;font-weight:600}
 label small{display:block;font-weight:400;color:var(--muted)}
-input[type=file],input[type=text],textarea{display:block;width:100%;margin-top:5px;padding:7px;font:inherit;font-weight:400;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px}
+input[type=file],input[type=text],textarea{display:block;width:100%;margin-top:5px;padding:7px;font:inherit;font-weight:400;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px; transition: border-color .15s ease, box-shadow .15s ease;}
+input[type=file]:focus-visible,input[type=text]:focus-visible,textarea:focus-visible { outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 textarea{resize:vertical}
 .check{font-weight:400;margin-bottom:6px}
 #msg{margin:0 0 12px;color:var(--muted)}
@@ -34,6 +35,17 @@ aside{position:sticky;top:80px;height:calc(100vh - 100px);display:flex;flex-dire
 #exclude-textarea{flex:1;min-height:80px;resize:none}
 .credit { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 18px; margin: 10px 0 2px; color: var(--muted); }
 .credit-links { display: flex; gap: 16px; }
+main { min-height: calc(100vh - 100px); display: flex; flex-direction: column; }
+main:has(#view:empty) { justify-content: center; align-items: center; }
+main:has(#view:empty) #msg { margin: 0; font-size: 30px; font-weight: 400; text-align: center; }
+h3 .toggle-btn { display: inline-grid; place-items: center; padding: 2px 4px; border: 0; background: transparent; color: var(--muted); transition: transform .15s ease, color .15s ease; }
+h3 .toggle-btn:hover { color: var(--accent); }
+#view > div.collapsed h3 .toggle-btn { transform: rotate(-90deg); }
+#view > div.collapsed ul, #view > div.collapsed select, #view > div.collapsed p.sub { display: none; }
+.card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 4px 12px 10px; }
+#view select { margin: 0; font: inherit; font-size: 13px; max-width: 100%; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; }
+.card-check { margin: 0; font-size: 13px; color: var(--muted); }
+#view > div.collapsed ul, #view > div.collapsed .card-actions, #view > div.collapsed p.sub { display: none; }
 .credit-link {
   display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
   color: var(--muted); border: 1px solid var(--border);

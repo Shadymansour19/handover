@@ -9,14 +9,21 @@
 <body>
 <header>
   <h1>Maintenance report to Word</h1>
-  <button id="save" disabled>Download Word file</button>
+    <button id="save" disabled>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+    <span>Download Word file</span>
+  </button>
 </header>
 <div class="layout">
   <aside>
     <label>Report PDF <input type="file" id="file" accept=".pdf"></label>
     <label>Document title <input type="text" id="title" value="Handover"></label>
     <label id="exclude-label">Excluded work scopes<small>One per line. Part of the name is enough.</small><textarea id="exclude-textarea" rows="8"></textarea></label>
-    <label class="check"><input type="checkbox" id="cm" checked> Include corrective work</label>
+    <label class="check"><input type="checkbox" id="ex-pm"> Exclude PM remarks</label>
     <label class="check"><input type="checkbox" id="empty" checked> Include jobs with no remarks</label>
     <div class="credit">
       <span>Developed by <span class="dev-name">Shady Mansour</span></span>
@@ -37,7 +44,7 @@
     </div>
   </aside>
   <main>
-    <p id="msg" role="status">Choose a report PDF to see its jobs here.</p>
+    <p id="msg" role="status">Choose a report PDF to see its parsed content here.</p>
     <div id="view"></div>
   </main>
 </div>
