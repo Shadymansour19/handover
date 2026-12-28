@@ -1,4 +1,5 @@
-:root{color-scheme:light dark;--bg:#eef2f6;--panel:#fff;--fg:#1e293b;--muted:#64748b;--line:#cbd5e1;--head:#e2e8f0;--accent:#2563eb}
+@font-face { font-family: 'Kaushan Name'; src: url('../vendor/fonts/kaushan-script-latin-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+:root{color-scheme:light dark;--bg:#eef2f6;--panel:#fff;--fg:#1e293b;--muted:#64748b;--line:#cbd5e1;--head:#e2e8f0;--accent:#2563eb;--border:#d9e0e7;--dev-to:#3ed067;}
 @media(prefers-color-scheme:dark){:root{--bg:#0f172a;--panel:#1e293b;--fg:#e2e8f0;--muted:#94a3b8;--line:#334155;--head:#334155;--accent:#60a5fa}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Segoe UI",Calibri,sans-serif}
@@ -23,9 +24,30 @@ h3 button{flex:none;font-size:12px;padding:2px 10px;background:var(--panel);colo
 #view p{margin:0;padding:1px 12px;overflow-wrap:anywhere}
 #view p:last-child{padding-bottom:10px}
 #view p.sub{padding-top:6px;padding-bottom:4px;font-weight:600;color:var(--accent)}
-@media(max-width:760px){.layout{grid-template-columns:1fr;padding:12px}aside{position:static;max-height:none}header{padding:10px 12px}}
 h2{margin:20px 0 8px;font-size:18px;border-bottom:2px solid var(--accent)}
 h4{margin:12px 0 6px;font-size:15px;color:var(--muted)}
 h3 span{margin-right:auto}h3 b{flex:none;font-size:13px}
 #view ul{margin:4px 0;padding:0 16px 8px 34px}
 #view select{margin:0 12px 10px;font:inherit;font-size:13px;max-width:calc(100% - 24px);background:var(--panel);color:var(--fg);border:1px solid var(--line)}
+aside{position:sticky;top:80px;height:calc(100vh - 100px);display:flex;flex-direction:column;overflow:auto;padding:16px}
+#exclude-label{flex:1;display:flex;flex-direction:column;min-height:0}
+#exclude-textarea{flex:1;min-height:80px;resize:none}
+.credit { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 18px; margin: 10px 0 2px; color: var(--muted); }
+.credit-links { display: flex; gap: 16px; }
+.credit-link {
+  display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  color: var(--muted); border: 1px solid var(--border);
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.credit-link:hover { color: var(--accent); border-color: var(--accent); }
+.credit-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dev-name {
+  font-family: 'Kaushan Name', 'Brush Script MT', cursive; font-weight: 400;
+  font-size: 1.4em;
+  background: linear-gradient(90deg, var(--accent), var(--dev-to), var(--accent));
+  background-size: 220% 100%; background-position: 0 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  transition: background-position .8s ease;
+}
+.credit:hover .dev-name { background-position: 100% 0; }
+@media (prefers-reduced-motion: reduce) { .dev-name { transition: none; } }
