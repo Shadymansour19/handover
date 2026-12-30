@@ -158,6 +158,15 @@ $('save').onclick=async()=>{
   a.href=URL.createObjectURL(await Packer.toBlob(doc));
   a.download=($('title').value||'Report')+'.docx'; a.click();
 };
+
+$('title').value=load('reportToWord.title',$('title').value);
+$('title').addEventListener('input',e=>store('reportToWord.title',e.target.value));
+for(const id of ['ex-pm','empty']){
+  const box=$(id), key='reportToWord.'+id;
+  box.checked=load(key,String(box.checked))==='true';
+  box.addEventListener('change',()=>store(key,box.checked));
+}
+
 const hasFiles=e=>e.dataTransfer.types.includes('Files');
 const hint=on=>document.body.classList.toggle('dragging',on);
 document.addEventListener('dragover',e=>{
