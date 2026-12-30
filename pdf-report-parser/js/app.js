@@ -158,3 +158,16 @@ $('save').onclick=async()=>{
   a.href=URL.createObjectURL(await Packer.toBlob(doc));
   a.download=($('title').value||'Report')+'.docx'; a.click();
 };
+const hasFiles=e=>e.dataTransfer.types.includes('Files');
+const hint=on=>document.body.classList.toggle('dragging',on);
+document.addEventListener('dragover',e=>{
+  if(!hasFiles(e)) return;
+  e.preventDefault(); hint(true);
+});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget) hint(false)});
+document.addEventListener('drop',e=>{
+  if(!hasFiles(e)) return;
+  e.preventDefault(); hint(false);
+  $('file').files=e.dataTransfer.files;
+  $('file').onchange({target:$('file')});
+});

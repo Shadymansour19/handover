@@ -46,6 +46,14 @@ h3 .toggle-btn:hover { color: var(--accent); }
 #view select { margin: 0; font: inherit; font-size: 13px; max-width: 100%; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; }
 .card-check { margin: 0; font-size: 13px; color: var(--muted); }
 #view > div.collapsed ul, #view > div.collapsed .card-actions, #view > div.collapsed p.sub { display: none; }
+.upload-icon{margin-bottom:32px; display:none;color:var(--muted);margin-bottom:12px}
+main:has(#view:empty) .upload-icon{display:block}
+.drop-overlay{position:fixed;inset:0;z-index:20;display:grid;padding:20px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(3px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,visibility .15s}
+.drop-overlay>div{gap:64px; display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border:3px dashed var(--accent);border-radius:16px;color:var(--accent);font-size:24px}
+body.dragging .drop-overlay{opacity:1;visibility:visible}
+body.dragging .drop-overlay svg{animation:lift .8s ease-in-out infinite alternate}
+@keyframes lift{to{transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){body.dragging .drop-overlay svg{animation:none}.drop-overlay{transition:none}}
 .credit-link {
   display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
   color: var(--muted); border: 1px solid var(--border);
